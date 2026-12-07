@@ -14,28 +14,47 @@ import javafx.scene.paint.Color;
 /**
  * Represents a reference entry displayed in the CERCA user interface.
  *
- * <p>
- * This class acts as a UI-facing representation of a bibliographic reference
- * and its verification outcome. It wraps reference metadata and verification
- * results using JavaFX properties so that changes can be observed and reflected
- * automatically in the user interface.
- * </p>
+ * <p>PDF extraction and manual entry create these rows with metadata from the
+ * source citation. Verification services fill in candidate database metadata
+ * and a similarity score. The JavaFX properties let the table observe these
+ * updates and let users review the result before exporting it.</p>
  *
  * @author Lidiany Cerqueira
  */
 public class ReferenceItem {
+	/** Row number assigned when the current reference list is loaded. */
 	private final IntegerProperty id;
+	/** Similarity score reported by a metadata service, expressed as a percentage. */
 	private final IntegerProperty matchScore;
+	/** Current label shown in the verification status column. */
 	private final StringProperty status; 
+	/** Color used to display the current status. */
 	private final ObjectProperty<Color> statusColor;
+	/** Authors parsed from the source citation. This can be {@code null} for manual entries. */
 	private final StringProperty authors;
+	/** Source citation's title, from PDF extraction or manual input. */
 	private final StringProperty pdfTitle;
+	/** Title returned by a metadata service during verification. Initially empty. */
 	private final StringProperty dbTitle;
+	/** Authors returned by the metadata service. Initially empty. */
 	private final StringProperty dbAuthors; 
+	/** DOI detected in the source citation, if present. */
 	private final StringProperty doi;
+	/** Original citation text, retained for display and title matching when needed. */
 	private String rawText;
+	/** Verification checkbox state. Both automated checks and manual review can set it. */
 	private final BooleanProperty verified;
 
+	/**
+	 * Creates a reference row before any metadata lookup has run.
+	 *
+	 * @param id row number in the current reference list
+	 * @param status initial status label, normally {@code WAITING}
+	 * @param authors authors parsed from the source citation
+	 * @param pdfTitle title parsed from the source citation
+	 * @param rawText original citation text
+	 * @param doi DOI detected in the citation, if available
+	 */
 	public ReferenceItem(int id, String status, String authors, String pdfTitle, String rawText, String doi) {
 		this.id = new SimpleIntegerProperty(id);
 		this.status = new SimpleStringProperty(status);
@@ -91,6 +110,11 @@ public class ReferenceItem {
 		return pdfTitle;
 	}
 
+	/**
+	 * Exposes the title returned by the verification service for binding to the table.
+	 *
+	 * @return candidate database title property shared by Crossref and other providers
+	 */
 	public StringProperty crossrefTitleProperty() {
 		return dbTitle;
 	}
@@ -99,6 +123,13 @@ public class ReferenceItem {
 		return matchScore.get();
 	}
 
+	/**
+	 * Stores candidate metadata and its similarity score for the current reference.
+	 *
+	 * @param title title returned by the provider
+	 * @param authors authors returned by the provider
+	 * @param score similarity score as a percentage
+	 */
 	public void setCrossrefData(String title, String authors, int score) {
 		this.dbTitle.set(title);
 		this.dbAuthors.set(authors);
